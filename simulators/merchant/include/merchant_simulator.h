@@ -1,0 +1,7 @@
+#ifndef MERCHANT_SIMULATOR_H
+#define MERCHANT_SIMULATOR_H
+
+int startTCPClient();
+
+
+#endif //MERCHANT_SIMULATOR_H
