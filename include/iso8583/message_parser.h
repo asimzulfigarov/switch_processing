@@ -10,7 +10,7 @@
 
 std::unordered_map<std::uint16_t, std::string> ParseBitmapMessage(const MessageForDataFields& msg_for_data, const FieldRegistry& field_registry);
 
-Mti ParseMtiMessage(const std::string& message);
+std::string ParseMtiMessage(const std::string& message);
 
 std::uint16_t ParseMessageLength(const std::string& message);
 

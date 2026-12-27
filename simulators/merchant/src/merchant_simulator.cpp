@@ -30,8 +30,26 @@ int startTCPClient()
         return 2;
     }
 
-    constexpr char payload[] = "02004000000000000000101234567890"; 
-    uint16_t length = 32;
+    constexpr char payload[] =
+    "0200"                                      // MTI
+    "7238400108A08014"                          // Primary bitmap
+    "10" "1234567890"                           // DE2: PAN
+    "000000"                                    // DE3: processing code
+    "000000001000"                              // DE4: amount
+    "1227123456"                                // DE7: transmission date and time
+    "123456"                                    // DE11: trace number
+    "123456"                                    // DE12: local time
+    "1227"                                      // DE13: local date
+    "5411"                                      // DE18: merchant type
+    "06" "123456"                               // DE32: acquiring institution
+    "000000123456"                              // DE37: retrieval reference
+    "TERM0001"                                  // DE41: terminal ID
+    "TEST STORE               BOSTON       US"  // DE43: exactly 40 characters
+    "840"                                       // DE49: currency
+    "006" "B00 00"                              // DE60: 6 characters
+    "022" "4000000000000000" "000100";          // DE62: 22 characters
+
+    uint16_t length = sizeof(payload) - 1;
     uint16_t networkLength = htons(length);
     char iso_8583_message[200];
     std::memcpy(iso_8583_message, &networkLength, 2); // copy raw memory bytes into first 2 bytes of the message

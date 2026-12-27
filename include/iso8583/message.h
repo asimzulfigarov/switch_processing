@@ -5,12 +5,6 @@
 #include <unordered_map>
 #include <string>
 
-enum class Mti{
-    AuthorizationRequest,
-    AuthorizationResponse,
-    FinancialRequest
-};
-
 enum class FieldId{
     Pan,
     Amount
@@ -18,7 +12,7 @@ enum class FieldId{
 
 struct Message{
     std::uint16_t length;
-    Mti mti;
+    std::string mti;
     std::unordered_map<std::uint16_t, std::string> data_fields;
 };
 
