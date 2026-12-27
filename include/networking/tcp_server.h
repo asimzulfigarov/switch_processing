@@ -1,7 +1,9 @@
 #ifndef TCP_SERVER_H
 #define TCP_SERVER_H
 
+#include <tuple>
+#include <string>  
 
-int startTCPServer();
+std::tuple<std::string, int> StartTCPServer();
 
 #endif //TCP_SERVER_H

@@ -30,6 +30,15 @@ int startTCPClient()
         return 2;
     }
 
+    constexpr char payload[] = "0100723C6001008080001042424242424242420000000000000030001119095241123456085336081622121234099906123456e3c5d9d4c9c4f0f10840"; 
+    uint16_t length = 122;
+    uint16_t networkLength = htons(length);
+    char iso_8583_message[200];
+    std::memcpy(iso_8583_message, &networkLength, 2); // copy raw memory bytes into first 2 bytes of the message
+    std::memcpy(iso_8583_message +2, payload, length);
+
+    send(client_socket, iso_8583_message, sizeof(iso_8583_message), 0);
+
     // Receive data from the server
     char buffer[1024] = {0};
     recv(client_socket, buffer, sizeof(buffer), 0);

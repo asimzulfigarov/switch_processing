@@ -1,4 +1,7 @@
-add_library(mainlib STATIC networking/tcp_server.cpp)
+add_library(mainlib STATIC 
+    networking/tcp_server.cpp
+    iso8583/message_parser.cpp
+    )
 
 
 target_include_directories(mainlib PUBLIC ../include)

@@ -8,13 +8,13 @@
 #include <iostream>
 
 
-int startTCPServer()
+std::tuple<std::string, int> StartTCPServer()
 {   
     // Create a socket
     int server_socket = socket(AF_INET, SOCK_STREAM, 0);
     if (server_socket == -1) {
         std::cerr << "Merchant Simulator: Error creating client socket\n";
-        return 1; 
+        return {"", 1}; 
     }
 
     // Bind the socket
@@ -34,14 +34,14 @@ int startTCPServer()
     {
         std::cerr << "TCP Server: Error binding socket \n";
         close(server_socket);
-        return 2;
+        return {"", 2};
     }
 
     // Listen to connections
     if (listen(server_socket, 5) == -1){
         std::cerr << "TCP Server: Error listening \n";
         close(server_socket);
-        return 3;
+        return {"", 3};
     }
     std::cout << "TCP Server: Server listening on port 12345 \n";
 
@@ -49,13 +49,13 @@ int startTCPServer()
     sockaddr_in client_address;
     socklen_t client_size = sizeof(client_address);
 
-    int client_socket = 
+    int accepted_socket = 
         accept(server_socket, (struct sockaddr*)&client_address, &client_size);
-    if(client_socket == -1)
+    if(accepted_socket == -1)
     {
         std::cerr << "TCP Server: Error accepting connection \n";
         close(server_socket);
-        return 4;
+       return {"", 4};
     }
     std::cout << "TCP Server: Client connected \n";
 
@@ -66,13 +66,19 @@ int startTCPServer()
     std::cout << "TCP Server: Accepted connection from " << client_IP << ":" << client_port
             << std::endl;
 
+    // Receive data from the server
+    char buffer[200] = {0};
+    const auto received_length = recv(accepted_socket, buffer, sizeof(buffer), 0);
+
+    std::string response(buffer, received_length);
+
     // Send data to the client
     const char *message = "TCP Server: to Client - server reponse";
-    send(client_socket, message, strlen(message), 0);
+    send(accepted_socket, message, strlen(message), 0);
 
     // Close sockets
-    close(client_socket);
+    close(accepted_socket);
     close(server_socket);
 
-    return 0;
+    return std::make_tuple(response, 0);
 }
