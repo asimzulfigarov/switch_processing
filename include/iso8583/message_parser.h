@@ -4,14 +4,14 @@
 #include <string>
 #include <cstdint>
 
+#include "iso8583/message.h"
 
-struct ParseResult{
-    std::uint16_t message_length;
-};
+
+Mti ParseMtiMessage(const std::string& message);
 
 std::uint16_t ParseMessageLength(const std::string& message);
 
-ParseResult Parse(const std::string& message);
+Message Parse(const std::string& message);
 
 
 

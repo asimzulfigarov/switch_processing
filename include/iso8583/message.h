@@ -1,11 +1,16 @@
-#ifndef TCP_SERVER_H
-#define TCP_SERVER_H
+#ifndef MESSAGE_H
+#define MESSAGE_H
 
-#include "string"
+#include <cstdint>
 
-
-struct Message{
-    std::string mti;
+enum class Mti{
+    AuthorizationRequest,
+    AuthorizationResponse
 };
 
-#endif //TCP_SERVER_H
+struct Message{
+    std::uint16_t length;
+    Mti mti;
+};
+
+#endif //MESSAGE_H

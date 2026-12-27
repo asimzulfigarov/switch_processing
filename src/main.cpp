@@ -5,6 +5,7 @@
 
 #include "networking/tcp_server.h"
 #include "iso8583/message_parser.h"
+#include "iso8583/message.h"  
 
 int main(){
 
@@ -14,7 +15,7 @@ int main(){
 
     const auto& parse_result = Parse(response);
 
-    std::cout << "Message length is: " << parse_result.message_length << std::endl;
+    std::cout << "Message length is: " << parse_result.length << std::endl;
 
     return 0;
 }
