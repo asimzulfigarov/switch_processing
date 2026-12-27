@@ -1,0 +1,5 @@
+{
+  "2": { "name": "PAN", "len_type": 2, "max_len": 19 },
+  "3": {"name" : "Processing Code", "len_type": 0, "max_len": 6 },
+  "4": { "name": "Transaction amount", "len_type": 0, "max_len": 12}
+}
