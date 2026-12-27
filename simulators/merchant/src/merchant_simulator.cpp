@@ -30,8 +30,8 @@ int startTCPClient()
         return 2;
     }
 
-    constexpr char payload[] = "0100723C6001008080001042424242424242420000000000000030001119095241123456085336081622121234099906123456e3c5d9d4c9c4f0f10840"; 
-    uint16_t length = 122;
+    constexpr char payload[] = "02004000000000000000101234567890"; 
+    uint16_t length = 32;
     uint16_t networkLength = htons(length);
     char iso_8583_message[200];
     std::memcpy(iso_8583_message, &networkLength, 2); // copy raw memory bytes into first 2 bytes of the message

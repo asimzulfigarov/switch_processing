@@ -7,7 +7,8 @@
 
 enum class Mti{
     AuthorizationRequest,
-    AuthorizationResponse
+    AuthorizationResponse,
+    FinancialRequest
 };
 
 enum class FieldId{
@@ -18,7 +19,7 @@ enum class FieldId{
 struct Message{
     std::uint16_t length;
     Mti mti;
-    std::unordered_map<FieldId, std::string> bitmap;
+    std::unordered_map<std::uint16_t, std::string> data_fields;
 };
 
 #endif //MESSAGE_H

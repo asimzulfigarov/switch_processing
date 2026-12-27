@@ -16,15 +16,15 @@ constexpr std::uint16_t kBitmapOffset{6};
 static const std::unordered_map<std::string, Mti> mti_by_code{
     {"0100", Mti::AuthorizationRequest},
     {"0110", Mti::AuthorizationResponse},
+    {"0200", Mti::FinancialRequest},
 };
 
-std::unordered_map<FieldId, std::string> ParseBitmapMessage(const std::string& message, const FieldRegistry& field_registry){
-    int byte = std::stoi(message.substr(kBitmapOffset, 16), nullptr, 16);
-    auto bites = std::bitset<8>(byte);
+std::unordered_map<std::uint16_t, std::string> ParseBitmapMessage(const MessageForDataFields& msg_for_data, const FieldRegistry& field_registry){
+    std::uint64_t byte = std::stoull(msg_for_data.message.substr(kBitmapOffset, 16), nullptr, 16); // this is stupid, this should happen in ReadBitmapField
+    auto bites = std::bitset<64>(byte);
 
-    ReadBitmapField(bites, message, field_registry);
 
-    return {};
+    return ReadBitmapField(bites, msg_for_data, field_registry);;
 }
 
 Mti ParseMtiMessage(const std::string& message)
@@ -59,7 +59,9 @@ Message Parse(const std::string& message, const FieldRegistry& field_registry)
 
     Mti mti_message = ParseMtiMessage(message);
 
-    std::unordered_map<FieldId, std::string> bitmap = ParseBitmapMessage(message, field_registry);
+    MessageForDataFields msg_for_data{message, message_length};
 
-    return {message_length, mti_message, bitmap};
+    std::unordered_map<std::uint16_t, std::string> data_fields = ParseBitmapMessage(msg_for_data, field_registry);
+
+    return {message_length, mti_message, data_fields};
 }

@@ -6,8 +6,9 @@
 
 #include "iso8583/message.h"
 #include "iso8583/field_definition.h"
+#include "iso8583/field_reader.h"
 
-std::unordered_map<FieldId, std::string> ParseBitmapMessage(const std::string& message, const FieldRegistry& field_registry);
+std::unordered_map<std::uint16_t, std::string> ParseBitmapMessage(const MessageForDataFields& msg_for_data, const FieldRegistry& field_registry);
 
 Mti ParseMtiMessage(const std::string& message);
 

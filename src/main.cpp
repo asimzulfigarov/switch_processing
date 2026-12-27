@@ -23,7 +23,12 @@ int main(){
     if(parse_result.mti == Mti::AuthorizationRequest){
         std::cout << "MTI is: " << "AuthorizationRequest" << std::endl;
     }
+    else if (parse_result.mti == Mti::FinancialRequest) {
+    std::cout << "MTI is: FinancialRequest" << std::endl;
+    }
     
+    std::cout << "Data FIeld 02 is " << parse_result.data_fields.at(2U) << std::endl;
+
 
     return 0;
 }
