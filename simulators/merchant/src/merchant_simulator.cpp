@@ -33,7 +33,7 @@ int startTCPClient()
     constexpr char payload[] =
     "0200"                                      // MTI
     "7238400108A08014"                          // Primary bitmap
-    "10" "1234567890"                           // DE2: PAN
+    "16" "1234567890123456"                     // DE2: PAN
     "000000"                                    // DE3: processing code
     "000000001000"                              // DE4: amount
     "1227123456"                                // DE7: transmission date and time
@@ -55,7 +55,7 @@ int startTCPClient()
     std::memcpy(iso_8583_message, &networkLength, 2); // copy raw memory bytes into first 2 bytes of the message
     std::memcpy(iso_8583_message +2, payload, length);
 
-    send(client_socket, iso_8583_message, sizeof(iso_8583_message), 0);
+    send(client_socket, iso_8583_message, 2 + length, 0);
 
     // Receive data from the server
     char buffer[1024] = {0};

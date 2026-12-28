@@ -1,0 +1,5 @@
+#ifndef BANK_SIMULATOR_H
+#define BANK_SIMULATOR_H
+
+
+#endif //BANK_SIMULATOR_H

@@ -8,7 +8,9 @@
 #include <iostream>
 
 
-std::tuple<std::string, int> StartTCPServer()
+
+
+ServerData StartTCPServer(std::uint16_t port_number)
 {   
     // Create a socket
     int server_socket = socket(AF_INET, SOCK_STREAM, 0);
@@ -20,7 +22,7 @@ std::tuple<std::string, int> StartTCPServer()
     // Bind the socket
     sockaddr_in server_address;
     server_address.sin_family = AF_INET;
-    server_address.sin_port = htons(12345);
+    server_address.sin_port = htons(port_number);
     server_address.sin_addr.s_addr = INADDR_ANY;  // Bind to any available interface
 
     // Allow the server to reuse its port after a restart.
@@ -34,14 +36,14 @@ std::tuple<std::string, int> StartTCPServer()
     {
         std::cerr << "TCP Server: Error binding socket \n";
         close(server_socket);
-        return {"", 2};
+        return {"", 0, 0, 2};
     }
 
     // Listen to connections
     if (listen(server_socket, 5) == -1){
         std::cerr << "TCP Server: Error listening \n";
         close(server_socket);
-        return {"", 3};
+        return {"", 0, 0, 3};
     }
     std::cout << "TCP Server: Server listening on port 12345 \n";
 
@@ -55,7 +57,7 @@ std::tuple<std::string, int> StartTCPServer()
     {
         std::cerr << "TCP Server: Error accepting connection \n";
         close(server_socket);
-       return {"", 4};
+       return {"", 0, 0, 4};
     }
     std::cout << "TCP Server: Client connected \n";
 
@@ -72,13 +74,9 @@ std::tuple<std::string, int> StartTCPServer()
 
     std::string response(buffer, received_length);
 
-    // Send data to the client
-    const char *message = "TCP Server: to Client - server reponse";
-    send(accepted_socket, message, strlen(message), 0);
+    // // Send data to the client
+    // const char *message = "TCP Server: to Client - server reponse";
+    // send(accepted_socket, message, strlen(message), 0);
 
-    // Close sockets
-    close(accepted_socket);
-    close(server_socket);
-
-    return std::make_tuple(response, 0);
+    return {response, accepted_socket, server_socket, 0};
 }
