@@ -2,6 +2,7 @@
 
 
 #include "networking/tcp_server.h"
+#include "networking/tcp_client.h"
 #include "iso8583/message_parser.h"
 #include "iso8583/message.h" 
 #include "iso8583/field_definition.h"
@@ -19,7 +20,7 @@ int main(){
     std::cout << "Program start" << std::endl;
 
 
-
+    // Parsing
 
     auto field_registry = LoadFieldRegistry("config/data_elements.json");
 
@@ -45,7 +46,7 @@ int main(){
 
 
 
-
+    // Validation
 
 
     auto validation_rules = LoadValidationRules("config/validation_rules.json");
@@ -62,7 +63,7 @@ int main(){
     }
 
 
-
+    // Route to Bank and receive
 
 
     auto routing_adresses = LoadRoutingAdresses("config/routing.json");
@@ -74,6 +75,19 @@ int main(){
     }
 
     SendMessageToServer(client_data.ClientSocket, response);
+
+    const auto rcvd_msg_from_bank = ReceiveFromServer(client_data.ClientSocket);
+
+
+
+
+    // Return the message back
+
+    SendMessageToClient(accepted_socket, rcvd_msg_from_bank);
+
+
+
+    
 
     // Close sockets
     close(accepted_socket);

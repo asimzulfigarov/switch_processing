@@ -13,4 +13,6 @@ struct ServerData{
 
 ServerData StartTCPServer(std::uint16_t port_number);
 
+void SendMessageToClient(int server_socket, const std::string& message);
+
 #endif //TCP_SERVER_H

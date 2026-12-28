@@ -80,3 +80,8 @@ ServerData StartTCPServer(std::uint16_t port_number)
 
     return {response, accepted_socket, server_socket, 0};
 }
+
+void SendMessageToClient(int server_socket, const std::string& message)
+{
+    send(server_socket, message.data(), message.size(), 0);
+}

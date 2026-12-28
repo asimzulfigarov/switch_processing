@@ -33,10 +33,8 @@ ClientData StartTCPClient(std::uint16_t port_number)
 
     //
 
-    // // Receive data from the server
-    // char buffer[1024] = {0};
-    // recv(client_socket, buffer, sizeof(buffer), 0);
-    // std::cout << "StartTCPClient: Server response: "<< buffer << "\n";
+    // Receive data from the server
+    
 
     // // Close socket
     // close(client_socket);
@@ -49,3 +47,13 @@ void SendMessageToServer(int client_socket, const std::string& message)
 {
     send(client_socket, message.data(), message.size(), 0);
 }
+
+std::string ReceiveFromServer(int client_socket)
+{
+    char buffer[1024] = {0};
+    recv(client_socket, buffer, sizeof(buffer), 0);
+    std::cout << "StartTCPClient: Server response: "<< buffer << "\n";
+
+    return std::string(buffer);
+}
+

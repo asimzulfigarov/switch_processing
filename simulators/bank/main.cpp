@@ -17,6 +17,24 @@ int main(){
         std::cout << "Bank received: " << message.substr(2) << '\n';
     }
 
+    constexpr char payload[] =
+    "0210"              // Financial response
+    "323A00010A808000"  // Bitmap for the response fields below
+    "000000"            // DE3: same processing code
+    "000000001000"      // DE4: same amount
+    "1227123456"        // DE7: transmission date and time
+    "123456"            // DE11: same trace number as the request
+    "123456"            // DE12: local time
+    "1227"              // DE13: local date
+    "1228"              // DE15: example settlement date
+    "06" "123456"       // DE32: acquiring institution ID
+    "000000123456"      // DE37: same retrieval reference
+    "00"                // DE39: approved
+    "TERM0001"          // DE41: terminal ID
+    "840";              // DE49: currency
+
+    SendMessageToClient(accepted_socket, std::string(payload));
+
     close(accepted_socket);
     close(server_socket);
     

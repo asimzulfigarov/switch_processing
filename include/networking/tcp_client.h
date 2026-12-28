@@ -14,4 +14,6 @@ ClientData StartTCPClient(std::uint16_t port_number);
 
 void SendMessageToServer(int client_socket, const std::string& message);
 
+std::string ReceiveFromServer(int client_socket);
+
 #endif //TCP_CLIENT_H
