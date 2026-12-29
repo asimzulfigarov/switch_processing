@@ -5,14 +5,15 @@
 #include "transaction/transaction_manager.h"
 #include "processing/response_handler.h"
 #include "iso8583/message_parser.h"
+#include "database/transaction_repository.h"
 
 #include <iostream>
 
-ClientData ProcessTransaction(const ValidationRules& validation_rules, const Message& parsed_message, const std::string merchant_request_frame, int accepted_socket, const FieldRegistry& field_registry){
-
+ClientData ProcessTransaction(const Message& merchant_request, const std::string& merchant_request_frame, int accepted_socket, const Config& config)
+{
     // validate
 
-    auto is_valid_transaction = ValidateTransaction(parsed_message, validation_rules);
+    auto is_valid_transaction = ValidateTransaction(merchant_request, config.ValidationRules);
     if(!is_valid_transaction)
     {
         std::cout << "ValidateTransaction: Transaction is not valid!" << std::endl;
@@ -23,12 +24,16 @@ ClientData ProcessTransaction(const ValidationRules& validation_rules, const Mes
 
     // Create Transaction
 
-    auto transaction = CreateTransaction(parsed_message);
+    auto transaction = CreateTransaction(merchant_request);
+
+    // Insert Transaction in DataBase
+
+    InsertTransactionTable(transaction, config);
 
     // Route to Bank and receive
 
     auto routing_adresses = LoadRoutingAdresses("config/routing.json");
-    const auto& bank_data = RouteTransaction(parsed_message, routing_adresses);
+    const auto& bank_data = RouteTransaction(merchant_request, routing_adresses);
     if (bank_data.Error){
         std::cerr << "Main.cpp: Could not start Routing TCP client" << std::endl;
     }
@@ -38,7 +43,7 @@ ClientData ProcessTransaction(const ValidationRules& validation_rules, const Mes
     // Receive, Parse, Handle returned message
 
     const auto bank_response_frame = ReceiveFromServer(bank_data.ClientSocket);
-    const auto& bank_response = Parse(bank_response_frame, field_registry);
+    const auto& bank_response = Parse(bank_response_frame, config.FieldRegistry);
     transaction.response = bank_response;
     HandleResponse(transaction, bank_response);
 

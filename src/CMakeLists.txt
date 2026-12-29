@@ -16,6 +16,8 @@ add_library(mainlib STATIC
 
 target_include_directories(mainlib PUBLIC ../include)
 
+target_link_libraries(mainlib PUBLIC config)
+
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)

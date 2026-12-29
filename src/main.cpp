@@ -9,6 +9,7 @@
 #include "transaction/transaction_validator.h"
 #include "transaction/transaction_processor.h"
 #include "routing/router.h"
+#include "config/config_data.h"
 
 #include <pqxx/pqxx>
 
@@ -27,8 +28,6 @@ int main(){
     "host=127.0.0.1 port=5433 dbname=payment_switch user=payment_user"
     };
     std::cout << "Connected to PostgreSQL database: " << db.dbname() << '\n';
-
-    pqxx::work work(db);
 
 
     // Parsing
@@ -60,18 +59,13 @@ int main(){
     // Process transaction
 
     auto validation_rules = LoadValidationRules("config/validation_rules.json");
-
-    auto bank_data = ProcessTransaction(validation_rules, merchant_request, merchant_request_frame, merchant_socket, field_registry);
+    Config config{db, field_registry, validation_rules};
+    auto bank_data = ProcessTransaction(merchant_request, merchant_request_frame, merchant_socket, config);
 
     if(bank_data.Error)
     {
         std::cout << "Main.cpp: Process Transaction failed" << std::endl;
     }
-
-
-
-
-   
 
 
 
