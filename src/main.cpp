@@ -7,6 +7,7 @@
 #include "iso8583/message.h" 
 #include "iso8583/field_definition.h"
 #include "transaction/transaction_validator.h"
+#include "transaction/transaction_processor.h"
 #include "routing/router.h"
 
 #include <unistd.h>
@@ -31,63 +32,40 @@ int main(){
         std::cerr << "Main.cpp: Cannot start TCP server Error code is " << error << std::endl;
     }
 
-    const auto& parsed_transaction = Parse(response, field_registry);
+    const auto& parsed_message = Parse(response, field_registry);
 
-    std::cout << "Message length is: " << parsed_transaction.length << std::endl;
+    std::cout << "Message length is: " << parsed_message.length << std::endl;
 
-    if(parsed_transaction.mti == "0100"){
+    if(parsed_message.mti == "0100"){
         std::cout << "MTI is: " << "AuthorizationRequest" << std::endl;
     }
-    else if (parsed_transaction.mti == "0200") {
+    else if (parsed_message.mti == "0200") {
     std::cout << "MTI is: FinancialRequest" << std::endl;
     }
     
-    std::cout << "Parsing Result: Data FIeld 02 is " << parsed_transaction.data_fields.at(2U) << std::endl;
+    std::cout << "Parsing Result: Data FIeld 02 is " << parsed_message.data_fields.at(2U) << std::endl;
 
 
 
-    // Validation
-
+    // Process transaction
 
     auto validation_rules = LoadValidationRules("config/validation_rules.json");
 
-    auto is_valid_transaction = ValidateTransaction(parsed_transaction, validation_rules);
+    auto client_data = ProcessTransaction(validation_rules, parsed_message, response, accepted_socket);
 
-    if(!is_valid_transaction)
+    if(client_data.Error)
     {
-        std::cout << "ValidateTransaction: Transaction is not valid!" << std::endl;
-    } 
-    else
-    {
-        std::cout << "ValidateTransaction: Transaction is valid!" << std::endl;
+        std::cout << "Main.cpp: Process Transaction failed" << std::endl;
     }
 
 
-    // Route to Bank and receive
 
 
-    auto routing_adresses = LoadRoutingAdresses("config/routing.json");
-
-    const auto& client_data = RouteTransaction(parsed_transaction, routing_adresses);
-
-    if (client_data.Error){
-        std::cerr << "Main.cpp: Could not start Routing TCP client" << std::endl;
-    }
-
-    SendMessageToServer(client_data.ClientSocket, response);
-
-    const auto rcvd_msg_from_bank = ReceiveFromServer(client_data.ClientSocket);
+   
 
 
 
 
-    // Return the message back
-
-    SendMessageToClient(accepted_socket, rcvd_msg_from_bank);
-
-
-
-    
 
     // Close sockets
     close(accepted_socket);

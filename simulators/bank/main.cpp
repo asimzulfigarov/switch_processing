@@ -6,7 +6,7 @@
 
 int main(){
 
-    std::cout << "Merchant simulator start" << std::endl;
+    std::cout << "Bank simulator start" << std::endl;
 
     auto [message, accepted_socket, server_socket, error] = StartTCPServer(8080);
     if (error != 0) {

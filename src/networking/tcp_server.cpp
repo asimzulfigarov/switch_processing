@@ -45,7 +45,7 @@ ServerData StartTCPServer(std::uint16_t port_number)
         close(server_socket);
         return {"", 0, 0, 3};
     }
-    std::cout << "TCP Server: Server listening on port 12345 \n";
+    std::cout << "TCP Server: Server listening on port" << port_number << "\n";
 
     //Accept connections
     sockaddr_in client_address;
