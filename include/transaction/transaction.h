@@ -5,6 +5,7 @@
 
 #include <cstdint>   
 #include <optional>  
+#include <string>
 
 
 enum class TransactionState

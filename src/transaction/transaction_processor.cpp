@@ -2,16 +2,17 @@
 
 #include "routing/router.h"
 #include "networking/tcp_server.h"
+#include "transaction/transaction_manager.h"
+#include "processing/response_handler.h"
+#include "iso8583/message_parser.h"
 
 #include <iostream>
 
-ClientData ProcessTransaction(const ValidationRules& validation_rules, const Message& parsed_message, const std::string& response, int accepted_socket){
+ClientData ProcessTransaction(const ValidationRules& validation_rules, const Message& parsed_message, const std::string merchant_request_frame, int accepted_socket, const FieldRegistry& field_registry){
 
     // validate
 
-    
     auto is_valid_transaction = ValidateTransaction(parsed_message, validation_rules);
-
     if(!is_valid_transaction)
     {
         std::cout << "ValidateTransaction: Transaction is not valid!" << std::endl;
@@ -19,27 +20,31 @@ ClientData ProcessTransaction(const ValidationRules& validation_rules, const Mes
     } 
 
     std::cout << "ValidateTransaction: Transaction is valid!" << std::endl;
+
     // Create Transaction
 
+    auto transaction = CreateTransaction(parsed_message);
 
     // Route to Bank and receive
 
-
     auto routing_adresses = LoadRoutingAdresses("config/routing.json");
-
-    const auto& client_data = RouteTransaction(parsed_message, routing_adresses);
-
-    if (client_data.Error){
+    const auto& bank_data = RouteTransaction(parsed_message, routing_adresses);
+    if (bank_data.Error){
         std::cerr << "Main.cpp: Could not start Routing TCP client" << std::endl;
     }
 
-    SendMessageToServer(client_data.ClientSocket, response);
+    SendMessageToServer(bank_data.ClientSocket, merchant_request_frame);
 
-    const auto rcvd_msg_from_bank = ReceiveFromServer(client_data.ClientSocket);
+    // Receive, Parse, Handle returned message
+
+    const auto bank_response_frame = ReceiveFromServer(bank_data.ClientSocket);
+    const auto& bank_response = Parse(bank_response_frame, field_registry);
+    transaction.response = bank_response;
+    HandleResponse(transaction, bank_response);
 
     // Return the message back
 
-    SendMessageToClient(accepted_socket, rcvd_msg_from_bank);
+    SendMessageToClient(accepted_socket, bank_response_frame);
 
-    return client_data;
+    return bank_data;
 }

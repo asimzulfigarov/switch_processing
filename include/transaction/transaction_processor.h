@@ -3,9 +3,10 @@
 
 #include "transaction/transaction_validator.h"
 #include "networking/tcp_client.h"
+#include "iso8583/field_definition.h"
 
 
-ClientData ProcessTransaction(const ValidationRules& validation_rules, const Message& parsed_message, const std::string& response, int accepted_socket);
+ClientData ProcessTransaction(const ValidationRules& validation_rules, const Message& merchant_request, const std::string merchant_request_frame, int accepted_socket, const FieldRegistry& field_registry);
 
 
 #endif //TRANSACTION_PROCESSOR_H

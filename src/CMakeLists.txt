@@ -9,6 +9,7 @@ add_library(mainlib STATIC
         transaction/transaction_manager.cpp
         transaction/transaction_processor.cpp
         routing/router.cpp
+        processing/response_handler.cpp
     )
 
 

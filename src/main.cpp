@@ -25,25 +25,25 @@ int main(){
 
     auto field_registry = LoadFieldRegistry("config/data_elements.json");
 
-    auto [response, accepted_socket, server_socket, error] = StartTCPServer(12345);
+    auto [merchant_request_frame, merchant_socket, server_socket, error] = StartTCPServer(12345);
 
     if (error)
     {
         std::cerr << "Main.cpp: Cannot start TCP server Error code is " << error << std::endl;
     }
 
-    const auto& parsed_message = Parse(response, field_registry);
+    const auto& merchant_request = Parse(merchant_request_frame, field_registry);
 
-    std::cout << "Message length is: " << parsed_message.length << std::endl;
+    std::cout << "Message length is: " << merchant_request.length << std::endl;
 
-    if(parsed_message.mti == "0100"){
+    if(merchant_request.mti == "0100"){
         std::cout << "MTI is: " << "AuthorizationRequest" << std::endl;
     }
-    else if (parsed_message.mti == "0200") {
+    else if (merchant_request.mti == "0200") {
     std::cout << "MTI is: FinancialRequest" << std::endl;
     }
     
-    std::cout << "Parsing Result: Data FIeld 02 is " << parsed_message.data_fields.at(2U) << std::endl;
+    std::cout << "Parsing Result: Data FIeld 02 is " << merchant_request.data_fields.at(2U) << std::endl;
 
 
 
@@ -51,9 +51,9 @@ int main(){
 
     auto validation_rules = LoadValidationRules("config/validation_rules.json");
 
-    auto client_data = ProcessTransaction(validation_rules, parsed_message, response, accepted_socket);
+    auto bank_data = ProcessTransaction(validation_rules, merchant_request, merchant_request_frame, merchant_socket, field_registry);
 
-    if(client_data.Error)
+    if(bank_data.Error)
     {
         std::cout << "Main.cpp: Process Transaction failed" << std::endl;
     }
@@ -68,9 +68,9 @@ int main(){
 
 
     // Close sockets
-    close(accepted_socket);
+    close(merchant_socket);
     close(server_socket);
-    close(client_data.ClientSocket);
+    close(bank_data.ClientSocket);
 
     return 0;
 }

@@ -51,9 +51,14 @@ void SendMessageToServer(int client_socket, const std::string& message)
 std::string ReceiveFromServer(int client_socket)
 {
     char buffer[1024] = {0};
-    recv(client_socket, buffer, sizeof(buffer), 0);
-    std::cout << "StartTCPClient: Server response: "<< buffer << "\n";
+    const auto received_length = recv(client_socket, buffer, sizeof(buffer), 0);
+    if (received_length <= 0) {
+        return {};
+    }
 
-    return std::string(buffer);
+    std::cout << "StartTCPClient: Server response: "
+          << std::string(buffer + 2, received_length - 2) << '\n';
+
+    return std::string(buffer, received_length);
 }
 

@@ -59,8 +59,9 @@ int startTCPClient()
 
     // Receive data from the server
     char buffer[1024] = {0};
-    recv(client_socket, buffer, sizeof(buffer), 0);
-    std::cout << "Merchant Simulator: Server response: "<< buffer << "\n";
+    const auto received_length = recv(client_socket, buffer, sizeof(buffer), 0);
+    std::cout << "Merchant: StartTCPClient: Server response: "
+          << std::string(buffer + 2, received_length - 2) << '\n';
 
     // Close socket
     close(client_socket);

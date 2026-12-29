@@ -1,8 +1,8 @@
 #include "transaction/transaction_manager.h"
 
 
-const Transaction& CreateTransaction(Message request, std::optional<Message> response)
+Transaction CreateTransaction(Message request)
 {
-    int id{0};
-    Transaction{id, request, response, TransactionState::Received};
+    std::uint64_t id{0};
+    return {id, request, {}, TransactionState::Received};
 }

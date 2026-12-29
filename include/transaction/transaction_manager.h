@@ -4,6 +4,5 @@
 #include "transaction/transaction.h"
 #include "iso8583/message.h"
 
-const Transaction& CreateTransaction(Message request, std::optional<Message> response);
-
+Transaction CreateTransaction(Message request);
 #endif //TRANSACTION_MANAGER_H

@@ -3,6 +3,9 @@
 #include "networking/tcp_server.h"
 
 #include <unistd.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <cstring>
 
 int main(){
 
@@ -33,7 +36,16 @@ int main(){
     "TERM0001"          // DE41: terminal ID
     "840";              // DE49: currency
 
-    SendMessageToClient(accepted_socket, std::string(payload));
+    uint16_t length = sizeof(payload) - 1;
+    uint16_t networkLength = htons(length);
+
+    char iso_8583_message[200];
+    std::memcpy(iso_8583_message, &networkLength, 2);
+    std::memcpy(iso_8583_message + 2, payload, length);
+
+    send(accepted_socket, iso_8583_message, 2 + length, 0);
+
+    //SendMessageToClient(accepted_socket, std::string(payload));
 
     close(accepted_socket);
     close(server_socket);
