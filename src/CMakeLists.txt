@@ -10,7 +10,13 @@ add_library(mainlib STATIC
         transaction/transaction_processor.cpp
         routing/router.cpp
         processing/response_handler.cpp
+        database/transaction_repository.cpp
     )
 
 
 target_include_directories(mainlib PUBLIC ../include)
+
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
+target_link_libraries(mainlib PUBLIC PkgConfig::PQXX)

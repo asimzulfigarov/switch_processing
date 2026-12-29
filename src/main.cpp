@@ -10,8 +10,9 @@
 #include "transaction/transaction_processor.h"
 #include "routing/router.h"
 
-#include <unistd.h>
+#include <pqxx/pqxx>
 
+#include <unistd.h>
 #include <string>
 
 
@@ -19,6 +20,15 @@
 int main(){
 
     std::cout << "Program start" << std::endl;
+
+    // Connect to database
+
+    pqxx::connection db{
+    "host=127.0.0.1 port=5433 dbname=payment_switch user=payment_user"
+    };
+    std::cout << "Connected to PostgreSQL database: " << db.dbname() << '\n';
+
+    pqxx::work work(db);
 
 
     // Parsing
