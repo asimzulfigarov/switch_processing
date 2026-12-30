@@ -6,6 +6,6 @@
 
 Transaction CreateTransaction(const Message& request);
 
-Transaction InitialiseTransaction(std::uint64_t id, const Message& request);
+Transaction InitialiseTransaction(const Message& request);
 
 #endif //TRANSACTION_MANAGER_H

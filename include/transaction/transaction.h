@@ -20,7 +20,7 @@ struct Transaction
 {
     std::uint64_t id;
     Message request;
-    std::uint64_t transaction_amount;
+    std::uint64_t amount;
     std::string currency;
     std::string mti;
     std::optional<Message> response = std::nullopt;

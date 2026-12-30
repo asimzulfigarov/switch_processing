@@ -10,6 +10,7 @@ void HandleResponse(Transaction& transaction, const Message& message)
         std::cout << "ProcessTransaction: HandleResponse failed - response from bank is empty";
     }
     const auto& code = message.data_fields.at(39U);
+    transaction.response_code = code;
 
     if (code == "00") {
         transaction.state = TransactionState::Approved;

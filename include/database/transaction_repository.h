@@ -4,7 +4,9 @@
 #include "transaction/transaction.h"
 #include "config/config_data.h"
 
-void InsertTransactionTable(const Transaction& transaction, const Config& config);
+std::uint64_t InsertTransactionTable(const Transaction& transaction, const Config& config);
+
+void UpdateTransactionTable(const Transaction& transaction, const Config& config);
 
 void GetTransactionTable(const Transaction& transaction, const Config& config);
 

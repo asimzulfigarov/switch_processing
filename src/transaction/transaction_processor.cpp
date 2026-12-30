@@ -26,11 +26,12 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
 
     auto transaction = CreateTransaction(merchant_request);
 
-    // Insert Transaction in DataBase
+    // Insert Transaction in DataBase & save its id
 
-    InsertTransactionTable(transaction, config);
+    const auto inserted_transaction_id = InsertTransactionTable(transaction, config);
+    transaction.id = inserted_transaction_id;
 
-    // Route to Bank and receive
+    // Route to Bank & send Message & update Transaction statein database
 
     auto routing_adresses = LoadRoutingAdresses("config/routing.json");
     const auto& bank_data = RouteTransaction(merchant_request, routing_adresses);
@@ -39,6 +40,8 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
     }
 
     SendMessageToServer(bank_data.ClientSocket, merchant_request_frame);
+    transaction.state = TransactionState::AwaitingResponse;
+    UpdateTransactionTable(transaction, config);
 
     // Receive, Parse, Handle returned message
 
@@ -46,6 +49,7 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
     const auto& bank_response = Parse(bank_response_frame, config.FieldRegistry);
     transaction.response = bank_response;
     HandleResponse(transaction, bank_response);
+    UpdateTransactionTable(transaction, config);
 
     // Return the message back
 
