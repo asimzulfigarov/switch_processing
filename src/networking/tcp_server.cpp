@@ -10,13 +10,13 @@
 
 
 
-ServerData StartTCPServer(std::uint16_t port_number)
+int StartTCPServer(std::uint16_t port_number)
 {   
     // Create a socket
     int server_socket = socket(AF_INET, SOCK_STREAM, 0);
     if (server_socket == -1) {
         std::cerr << "Merchant Simulator: Error creating client socket\n";
-        return {"", 1}; 
+        return -1; 
     }
 
     // Bind the socket
@@ -36,14 +36,19 @@ ServerData StartTCPServer(std::uint16_t port_number)
     {
         std::cerr << "TCP Server: Error binding socket \n";
         close(server_socket);
-        return {"", 0, 0, 2};
+        return -1;
     }
 
+    return server_socket;
+}
+
+ServerData ListenToConnections(int server_socket, std::uint16_t port_number)
+{
     // Listen to connections
     if (listen(server_socket, 5) == -1){
         std::cerr << "TCP Server: Error listening \n";
         close(server_socket);
-        return {"", 0, 0, 3};
+        return {"", 0, 1};
     }
     std::cout << "TCP Server: Server listening on port" << port_number << "\n";
 
@@ -57,7 +62,7 @@ ServerData StartTCPServer(std::uint16_t port_number)
     {
         std::cerr << "TCP Server: Error accepting connection \n";
         close(server_socket);
-       return {"", 0, 0, 4};
+       return {"", 0, 2};
     }
     std::cout << "TCP Server: Client connected \n";
 
@@ -74,11 +79,7 @@ ServerData StartTCPServer(std::uint16_t port_number)
 
     std::string response(buffer, received_length);
 
-    // // Send data to the client
-    // const char *message = "TCP Server: to Client - server reponse";
-    // send(accepted_socket, message, strlen(message), 0);
-
-    return {response, accepted_socket, server_socket, 0};
+    return {response, accepted_socket, 0};
 }
 
 void SendMessageToClient(int server_socket, const std::string& message)

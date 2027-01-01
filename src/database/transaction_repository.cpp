@@ -9,7 +9,7 @@ std::uint64_t InsertTransactionTable(const Transaction& transaction, const Confi
 
     pqxx::result result = work.exec_params(
                                             "INSERT INTO transactions "
-                                            "(amount, currency, mti, state, response_code, stan) "
+                                            "(amount, currency, mti, state, response_code, stan, transaction_date, terminal_id) "
                                             "VALUES ($1, $2, $3, $4, NULL, $5, $6, $7) RETURNING id",
         transaction.amount,
         transaction.currency,
@@ -48,9 +48,11 @@ bool GetTransactionToClaim(const Transaction& transaction, const Config& config)
     pqxx::result result = work.exec_params(
                                 "SELECT id "
                                 "FROM transactions "
-                                "WHERE stan = $1 "
-                                "AND transaction_date = $2 "
-                                "AND terminal_id = $3 ",
+                                "WHERE mti = $1 "
+                                "AND stan = $2 "
+                                "AND transaction_date = $3 "
+                                "AND terminal_id = $4 ",
+        transaction.mti,
         transaction.stan,
         transaction.date,
         transaction.terminal_id

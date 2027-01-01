@@ -9,6 +9,8 @@ struct Config{
     pqxx::connection& Database;
     const ::FieldRegistry& FieldRegistry;
     const ::ValidationRules& ValidationRules;
+    std::uint16_t PortNumber = 0;
+    int ServerSocket = 0;
 };
 
 #endif //VALIDATION_RULES_H

@@ -6,7 +6,7 @@ int main(){
 
     std::cout << "Merchant simulator start" << std::endl;
 
-    startTCPClient();
+    StartTCPClient();
     
     return 0;
 }

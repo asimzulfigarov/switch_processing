@@ -11,7 +11,10 @@ int main(){
 
     std::cout << "Bank simulator start" << std::endl;
 
-    auto [message, accepted_socket, server_socket, error] = StartTCPServer(8080);
+    int server_socket = StartTCPServer(8080);
+    if (server_socket == -1) return 1;
+
+    auto [message, accepted_socket, error] = ListenToConnections(server_socket, 8080);
     if (error != 0) {
         return error;
     }

@@ -8,7 +8,20 @@
 #include <iostream>
 
 
-int startTCPClient()
+Payload AddLengthPrefix(const char* payload)
+{
+    Payload result{};
+    uint16_t length = std::strlen(payload);
+    uint16_t networkLength = htons(length);
+    result.length = length;
+    std::memcpy(result.message, &networkLength, 2); // copy raw memory bytes into first 2 bytes of the message
+    std::memcpy(result.message +2, payload, length);
+
+    return result;
+}
+
+
+int StartTCPClient()
 {   
     // Create a socket
     int client_socket = socket(AF_INET, SOCK_STREAM, 0);
@@ -49,13 +62,14 @@ int startTCPClient()
     "006" "B00 00"                              // DE60: 6 characters
     "022" "4000000000000000" "000100";          // DE62: 22 characters
 
-    uint16_t length = sizeof(payload) - 1;
-    uint16_t networkLength = htons(length);
-    char iso_8583_message[200];
-    std::memcpy(iso_8583_message, &networkLength, 2); // copy raw memory bytes into first 2 bytes of the message
-    std::memcpy(iso_8583_message +2, payload, length);
+    std::string reversal_payload = payload;
+    reversal_payload.replace(0, 4, "0400");
 
-    send(client_socket, iso_8583_message, 2 + length, 0);
+    auto payload_1 = AddLengthPrefix(payload);
+    auto reversal_payload_1 = AddLengthPrefix(reversal_payload.data());
+
+    send(client_socket, payload_1.message, 2 + payload_1.length, 0);
+    send(client_socket, reversal_payload_1.message, 2 + reversal_payload_1.length, 0);
 
     // Receive data from the server
     char buffer[1024] = {0};

@@ -22,59 +22,85 @@ int main(){
 
     std::cout << "Program start" << std::endl;
 
-    // Connect to database
+///////////////////////////////// Configuration  /////////////////////////////////
 
-    pqxx::connection db{
-    "host=127.0.0.1 port=5433 dbname=payment_switch user=payment_user"
-    };
-    std::cout << "Connected to PostgreSQL database: " << db.dbname() << '\n';
+        // Connect to database
+        pqxx::connection db{
+        "host=127.0.0.1 port=5433 dbname=payment_switch user=payment_user"
+        };
+        std::cout << "Connected to PostgreSQL database: " << db.dbname() << '\n';
+
+        // Load Field Registry 
+        auto field_registry = LoadFieldRegistry("config/data_elements.json");
+
+        // Load validation rules 
+        auto validation_rules = LoadValidationRules("config/validation_rules.json");
+        
+        // Create config
+        Config config{db, field_registry, validation_rules};
+
+        // Assign port number
+        config.PortNumber = 12345;
+
+        //Start TCP server
+        int server_socket = StartTCPServer(12345);
+
+        if (server_socket == -1)
+        {
+            std::cerr << "Main.cpp: Cannot start TCP server "  << std::endl;
+            return 0;
+        }
+        config.ServerSocket = server_socket;
+
+///////////////////////////////// Configuration  /////////////////////////////////
 
 
-    // Parsing
 
-    auto field_registry = LoadFieldRegistry("config/data_elements.json");
 
-    auto [merchant_request_frame, merchant_socket, server_socket, error] = StartTCPServer(12345);
-
-    if (error)
+    for (size_t i = 0; i < 5; i++)
     {
-        std::cerr << "Main.cpp: Cannot start TCP server Error code is " << error << std::endl;
-    }
 
-    const auto& merchant_request = Parse(merchant_request_frame, field_registry);
+        // Listen to connections
+        auto [merchant_request_frame, merchant_socket, error] = ListenToConnections(config.ServerSocket, config.PortNumber);
+         if (error != 0) {
+            std::cerr << "Main.cpp: ListenToConnections failed with errro code: "<< error  << std::endl;
+            return error;
+        }
 
-    std::cout << "Message length is: " << merchant_request.length << std::endl;
+        for (size_t i = 0; i < 5; i++)
+        {
+            // Parsing
+            const auto& merchant_request = Parse(merchant_request_frame, field_registry);
+            std::cout << "Message length is: " << merchant_request.length << std::endl;
+            if(merchant_request.mti == "0100"){
+                std::cout << "MTI is: " << "AuthorizationRequest" << std::endl;
+            }
+            else if (merchant_request.mti == "0200") {
+            std::cout << "MTI is: FinancialRequest" << std::endl;
+            }
+            std::cout << "Parsing Result: Data FIeld 02 is " << merchant_request.data_fields.at(2U) << std::endl;
 
-    if(merchant_request.mti == "0100"){
-        std::cout << "MTI is: " << "AuthorizationRequest" << std::endl;
-    }
-    else if (merchant_request.mti == "0200") {
-    std::cout << "MTI is: FinancialRequest" << std::endl;
+            // Process transaction
+            auto bank_data = ProcessTransaction(merchant_request, merchant_request_frame, merchant_socket, config);
+            if(bank_data.Error)
+            {
+                std::cout << "Main.cpp: Process Transaction failed" << std::endl;
+            }
+            // Close sockets
+            close(bank_data.ClientSocket);
+        }
+        
+
+        // Close sockets
+        close(merchant_socket);
     }
     
-    std::cout << "Parsing Result: Data FIeld 02 is " << merchant_request.data_fields.at(2U) << std::endl;
+
+    
 
 
-
-    // Process transaction
-
-    auto validation_rules = LoadValidationRules("config/validation_rules.json");
-    Config config{db, field_registry, validation_rules};
-    auto bank_data = ProcessTransaction(merchant_request, merchant_request_frame, merchant_socket, config);
-
-    if(bank_data.Error)
-    {
-        std::cout << "Main.cpp: Process Transaction failed" << std::endl;
-    }
-
-
-
-
-
-    // Close sockets
-    close(merchant_socket);
-    close(server_socket);
-    close(bank_data.ClientSocket);
+    
+    close(config.ServerSocket);
 
     return 0;
 }

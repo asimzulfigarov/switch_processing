@@ -18,7 +18,7 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
     if(!is_valid_transaction)
     {
         std::cout << "ValidateTransaction: Transaction is not valid!" << std::endl;
-        return {0, 1}; 
+        return {-1, 1}; 
     } 
 
     std::cout << "ValidateTransaction: Transaction is valid!" << std::endl;
@@ -26,17 +26,20 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
     // Create Transaction & Try claim a transaction
 
     auto transaction = CreateTransaction(merchant_request);
-    TryClaimTransaction(transaction, config);
+    if (!TryClaimTransaction(transaction, config)) {
+        std::cout << "Duplicate payment\n";
+        return {-1, 1};
+    }
 
     // Insert Transaction in DataBase & save its id
 
     const auto inserted_transaction_id = InsertTransactionTable(transaction, config);
     transaction.id = inserted_transaction_id;
 
-    // Route to Bank & send Message & update Transaction statein database
+    // Route to Bank & send Message & update Transaction state in database
 
     auto routing_adresses = LoadRoutingAdresses("config/routing.json");
-    const auto& bank_data = RouteTransaction(merchant_request, routing_adresses);
+    auto bank_data = RouteTransaction(merchant_request, routing_adresses);
     if (bank_data.Error){
         std::cerr << "Main.cpp: Could not start Routing TCP client" << std::endl;
     }
@@ -57,5 +60,6 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
 
     SendMessageToClient(accepted_socket, bank_response_frame);
 
+    bank_data.Error = 0;
     return bank_data;
 }
