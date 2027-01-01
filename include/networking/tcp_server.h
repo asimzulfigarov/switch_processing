@@ -5,7 +5,6 @@
 #include <cstdint>
 
 struct ServerData{
-    std::string Message;
     int AcceptedSocket;
     int Error;
 };
@@ -13,6 +12,8 @@ struct ServerData{
 int StartTCPServer(std::uint16_t port_number);
 
 ServerData ListenToConnections(int server_socket, std::uint16_t port_number);
+
+std::string ReceiveMessage(int accepted_socket);
 
 void SendMessageToClient(int server_socket, const std::string& message);
 

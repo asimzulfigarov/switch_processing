@@ -5,7 +5,7 @@
 #include <nlohmann/json.hpp>
 
 #include <fstream>
-
+#include <iostream>
 
 
 
@@ -27,6 +27,11 @@ ValidationRules LoadValidationRules(const std::string& path)
 
 bool ValidateTransaction(const Message& transaction, const ValidationRules& validation_rules)
 {
+    if (validation_rules.find(transaction.mti) == validation_rules.cend())
+    {
+        std::cerr << "Transaction Validator: ValidateTransaction: validation rules for MTI: " << transaction.mti << " are missing\n";
+    }
+
     for (const auto& e : validation_rules.at(transaction.mti)){
         if(transaction.data_fields.find(e) == transaction.data_fields.cend())
         {

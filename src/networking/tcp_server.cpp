@@ -48,7 +48,7 @@ ServerData ListenToConnections(int server_socket, std::uint16_t port_number)
     if (listen(server_socket, 5) == -1){
         std::cerr << "TCP Server: Error listening \n";
         close(server_socket);
-        return {"", 0, 1};
+        return {0, 1};
     }
     std::cout << "TCP Server: Server listening on port" << port_number << "\n";
 
@@ -62,7 +62,7 @@ ServerData ListenToConnections(int server_socket, std::uint16_t port_number)
     {
         std::cerr << "TCP Server: Error accepting connection \n";
         close(server_socket);
-       return {"", 0, 2};
+       return {0, 2};
     }
     std::cout << "TCP Server: Client connected \n";
 
@@ -73,13 +73,28 @@ ServerData ListenToConnections(int server_socket, std::uint16_t port_number)
     std::cout << "TCP Server: Accepted connection from " << client_IP << ":" << client_port
             << std::endl;
 
-    // Receive data from the server
-    char buffer[200] = {0};
-    const auto received_length = recv(accepted_socket, buffer, sizeof(buffer), 0);
 
-    std::string response(buffer, received_length);
+    return {accepted_socket, 0};
+}
 
-    return {response, accepted_socket, 0};
+std::string ReceiveMessage(int accepted_socket)
+{
+    std::uint16_t network_length;
+    if (recv(accepted_socket, &network_length, sizeof(network_length), MSG_WAITALL)
+        != sizeof(network_length)) {
+        return {};
+    }
+
+    const auto length = ntohs(network_length);
+    std::string message(sizeof(network_length) + length, '\0');
+    std::memcpy(message.data(), &network_length, sizeof(network_length));
+
+    if (recv(accepted_socket, message.data() + sizeof(network_length), length, MSG_WAITALL)
+        != length) {
+        return {};
+    }
+
+    return message;
 }
 
 void SendMessageToClient(int server_socket, const std::string& message)

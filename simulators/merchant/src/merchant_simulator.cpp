@@ -72,11 +72,23 @@ int StartTCPClient()
     send(client_socket, reversal_payload_1.message, 2 + reversal_payload_1.length, 0);
 
     // Receive data from the server
-    char buffer[1024] = {0};
-    const auto received_length = recv(client_socket, buffer, sizeof(buffer), 0);
-    std::cout << "Merchant: StartTCPClient: Server response: "
-          << std::string(buffer + 2, received_length - 2) << '\n';
+    for (int i = 0; i < 2; ++i) {
+        uint16_t network_length;
+        if (recv(client_socket, &network_length, 2, MSG_WAITALL) != 2) {
+            close(client_socket);
+            return 3;
+        }
 
+        std::string response(ntohs(network_length), '\0');
+        if (recv(client_socket, response.data(), response.size(), MSG_WAITALL)
+            != static_cast<ssize_t>(response.size())) {
+            close(client_socket);
+            return 3;
+        }
+
+        std::cout << "Merchant received: " << response << '\n';
+    }
+    
     // Close socket
     close(client_socket);
 

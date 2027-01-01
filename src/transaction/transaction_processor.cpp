@@ -41,7 +41,8 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
     auto routing_adresses = LoadRoutingAdresses("config/routing.json");
     auto bank_data = RouteTransaction(merchant_request, routing_adresses);
     if (bank_data.Error){
-        std::cerr << "Main.cpp: Could not start Routing TCP client" << std::endl;
+        std::cerr << "Transaction Processor: ProcessTransaction(): Could not start Routing TCP client. Error code is: "<< bank_data.Error << std::endl;
+        return {-1, bank_data.Error};
     }
 
     SendMessageToServer(bank_data.ClientSocket, merchant_request_frame);

@@ -61,14 +61,17 @@ int main(){
     {
 
         // Listen to connections
-        auto [merchant_request_frame, merchant_socket, error] = ListenToConnections(config.ServerSocket, config.PortNumber);
+        auto [merchant_socket, error] = ListenToConnections(config.ServerSocket, config.PortNumber);
          if (error != 0) {
             std::cerr << "Main.cpp: ListenToConnections failed with errro code: "<< error  << std::endl;
             return error;
         }
-
         for (size_t i = 0; i < 5; i++)
         {
+            // Receive message
+            auto merchant_request_frame = ReceiveMessage(merchant_socket);
+            if (merchant_request_frame.empty()) break;
+
             // Parsing
             const auto& merchant_request = Parse(merchant_request_frame, field_registry);
             std::cout << "Message length is: " << merchant_request.length << std::endl;
@@ -86,20 +89,16 @@ int main(){
             {
                 std::cout << "Main.cpp: Process Transaction failed" << std::endl;
             }
+
             // Close sockets
             close(bank_data.ClientSocket);
         }
         
-
         // Close sockets
         close(merchant_socket);
     }
-    
 
-    
-
-
-    
+    // Close sockets
     close(config.ServerSocket);
 
     return 0;

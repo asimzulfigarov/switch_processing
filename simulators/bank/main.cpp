@@ -14,16 +14,7 @@ int main(){
     int server_socket = StartTCPServer(8080);
     if (server_socket == -1) return 1;
 
-    auto [message, accepted_socket, error] = ListenToConnections(server_socket, 8080);
-    if (error != 0) {
-        return error;
-    }
-
-    if (message.size() >= 2) {
-        std::cout << "Bank received: " << message.substr(2) << '\n';
-    }
-
-    constexpr char payload[] =
+     constexpr char payload[] =
     "0210"              // Financial response
     "323A00010A808000"  // Bitmap for the response fields below
     "000000"            // DE3: same processing code
@@ -39,19 +30,29 @@ int main(){
     "TERM0001"          // DE41: terminal ID
     "840";              // DE49: currency
 
-    uint16_t length = sizeof(payload) - 1;
-    uint16_t networkLength = htons(length);
+   while (true) {
+        auto [accepted_socket, error] = ListenToConnections(server_socket, 8080);
+        if (error != 0) return error;
 
-    char iso_8583_message[200];
-    std::memcpy(iso_8583_message, &networkLength, 2);
-    std::memcpy(iso_8583_message + 2, payload, length);
+        const auto message = ReceiveMessage(accepted_socket);
+        if (message.size() < 6) {
+            close(accepted_socket);
+            continue;
+        }
 
-    send(accepted_socket, iso_8583_message, 2 + length, 0);
+        std::cout << "Bank received: " << message.substr(2) << '\n';
 
-    //SendMessageToClient(accepted_socket, std::string(payload));
+        std::string response = payload;
+        if (message.substr(2, 4) == "0400")
+            response.replace(0, 4, "0410");
 
-    close(accepted_socket);
-    close(server_socket);
+        const auto length = htons(static_cast<uint16_t>(response.size()));
+        std::string frame(reinterpret_cast<const char*>(&length), sizeof(length));
+        frame += response;
+
+        SendMessageToClient(accepted_socket, frame);
+        close(accepted_socket);
+    }
     
     return 0;
 }
