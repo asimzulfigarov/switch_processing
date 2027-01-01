@@ -8,6 +8,6 @@ std::uint64_t InsertTransactionTable(const Transaction& transaction, const Confi
 
 void UpdateTransactionTable(const Transaction& transaction, const Config& config);
 
-void GetTransactionTable(const Transaction& transaction, const Config& config);
+bool GetTransactionToClaim(const Transaction& transaction, const Config& config);
 
 #endif //TRANSACTION_REPOSITORY_H

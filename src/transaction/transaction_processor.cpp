@@ -3,6 +3,7 @@
 #include "routing/router.h"
 #include "networking/tcp_server.h"
 #include "transaction/transaction_manager.h"
+#include "transaction/idempotency_manager.h"
 #include "processing/response_handler.h"
 #include "iso8583/message_parser.h"
 #include "database/transaction_repository.h"
@@ -22,9 +23,10 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
 
     std::cout << "ValidateTransaction: Transaction is valid!" << std::endl;
 
-    // Create Transaction
+    // Create Transaction & Try claim a transaction
 
     auto transaction = CreateTransaction(merchant_request);
+    TryClaimTransaction(transaction, config);
 
     // Insert Transaction in DataBase & save its id
 

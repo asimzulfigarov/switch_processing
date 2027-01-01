@@ -8,6 +8,7 @@ add_library(mainlib STATIC
         transaction/transaction_validator.cpp
         transaction/transaction_manager.cpp
         transaction/transaction_processor.cpp
+        transaction/idempotency_manager.cpp
         routing/router.cpp
         processing/response_handler.cpp
         database/transaction_repository.cpp

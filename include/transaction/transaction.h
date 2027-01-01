@@ -27,6 +27,8 @@ struct Transaction
     TransactionState state;
     std::optional<std::string> response_code = std::nullopt;
     std::string stan;
+    std::string date;
+    std::string terminal_id;
 };
 
 std::string StateToString(TransactionState state);
