@@ -5,7 +5,7 @@
 
 std::uint64_t InsertTransactionTable(const Transaction& transaction, const Config& config)
 {
-    pqxx::work work(config.Database);
+    pqxx::work work(*config.Database);
 
     pqxx::result result = work.exec_params(
                                             "INSERT INTO transactions "
@@ -27,7 +27,7 @@ std::uint64_t InsertTransactionTable(const Transaction& transaction, const Confi
 
 void UpdateTransactionStateTable(const Transaction& transaction, const Config& config)
 {
-    pqxx::work work(config.Database);
+    pqxx::work work(*config.Database);
 
     pqxx::result result = work.exec_params(
                                             "UPDATE transactions "
@@ -43,7 +43,7 @@ void UpdateTransactionStateTable(const Transaction& transaction, const Config& c
 
 void SetReversedStateTransactionTable(const Transaction& transaction, const Config& config)
 {
-    pqxx::work work(config.Database);
+    pqxx::work work(*config.Database);
 
     pqxx::result result = work.exec_params(
                                             "UPDATE transactions "
@@ -60,7 +60,7 @@ void SetReversedStateTransactionTable(const Transaction& transaction, const Conf
 
 bool GetTransactionToClaim(const Transaction& transaction, const Config& config)
 {
-    pqxx::work work(config.Database);
+    pqxx::work work(*config.Database);
 
     pqxx::result result = work.exec_params(
                                 "SELECT id "

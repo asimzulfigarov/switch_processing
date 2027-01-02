@@ -2,6 +2,7 @@
 #define MERCHANT_SIMULATOR_H
 
 #include <cstdint>
+#include <string>
 
 struct Payload
 {
@@ -11,7 +12,7 @@ struct Payload
 
 Payload AddLengthPrefix(const char* payload);
 
-int StartTCPClient();
+int StartTCPClient(const std::string& payload);
 
 
 #endif //MERCHANT_SIMULATOR_H

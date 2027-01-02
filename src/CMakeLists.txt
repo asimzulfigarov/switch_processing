@@ -1,6 +1,7 @@
 add_library(mainlib STATIC 
         networking/tcp_server.cpp
         networking/tcp_client.cpp
+        networking/connection_manager.cpp
         iso8583/message_parser.cpp
         iso8583/field_reader.cpp
         iso8583/field_definition.cpp
@@ -12,6 +13,8 @@ add_library(mainlib STATIC
         routing/router.cpp
         processing/response_handler.cpp
         database/transaction_repository.cpp
+        concurrency/task_queue.cpp
+        concurrency/thread_pool.cpp
     )
 
 

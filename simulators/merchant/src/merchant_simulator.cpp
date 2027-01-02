@@ -21,7 +21,7 @@ Payload AddLengthPrefix(const char* payload)
 }
 
 
-int StartTCPClient()
+int StartTCPClient(const std::string& payload)
 {   
     // Create a socket
     int client_socket = socket(AF_INET, SOCK_STREAM, 0);
@@ -43,55 +43,10 @@ int StartTCPClient()
         return 2;
     }
 
-    constexpr char payload[] =
-    "0200"
-    "723C040001C08008"          // Primary bitmap
-    "16" "1234567890123456"     // DE2
-    "000000"                    // DE3
-    "000000001000"              // DE4
-    "1227123456"                // DE7
-    "123456"                    // DE11
-    "123456"                    // DE12
-    "1227"                      // DE13
-    "2912"                      // DE14: expiry
-    "012"                       // DE22: POS entry mode
-    "000"                       // DE40
-    "TERM0001"                  // DE41
-    "MERCHANT0000001"           // DE42: merchant ID
-    "840"                       // DE49
-    "003" "000";                // DE61
 
+    auto payload_data = AddLengthPrefix(payload.data());
 
-    std::string reversal_payload =
-    "0400"
-    "F23C040001C08038"                  // Primary bitmap
-    "0000004000000000"                  // Secondary bitmap: DE90
-    "16" "1234567890123456"             // DE2
-    "000000"                            // DE3
-    "000000001000"                      // DE4
-    "1227123500"                        // DE7
-    "123457"                            // DE11: reversal's own STAN
-    "123500"                            // DE12
-    "1227"                              // DE13
-    "2912"                              // DE14
-    "012"                               // DE22
-    "000"                               // DE40
-    "TERM0001"                          // DE41
-    "MERCHANT0000001"                   // DE42
-    "840"                               // DE49
-    "003" "000"                         // DE59
-    "003" "207"                         // DE60: cancellation
-    "003" "000"                         // DE61
-    "0200" "123456"                     // DE90: original MTI and STAN
-    "261227" "123456"                   // Original date and time
-    "000000" "000000" "000000" "00";    // Remaining 20 digits
-
-
-    auto payload_1 = AddLengthPrefix(payload);
-    auto reversal_payload_1 = AddLengthPrefix(reversal_payload.data());
-
-    send(client_socket, payload_1.message, 2 + payload_1.length, 0);
-    send(client_socket, reversal_payload_1.message, 2 + reversal_payload_1.length, 0);
+    send(client_socket, payload_data.message, 2 + payload_data.length, 0);
 
     // Receive data from the server
     for (int i = 0; i < 2; ++i) {

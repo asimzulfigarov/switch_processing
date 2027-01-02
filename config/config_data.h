@@ -6,11 +6,11 @@
 #include <pqxx/pqxx>
 
 struct Config{
-    pqxx::connection& Database;
     const ::FieldRegistry& FieldRegistry;
     const ::ValidationRules& ValidationRules;
+    pqxx::connection* Database = nullptr; //should be session
     std::uint16_t PortNumber = 0;
-    int ServerSocket = 0;
+    int ServerSocket = 0; //should be session
 };
 
 #endif //VALIDATION_RULES_H
