@@ -6,7 +6,9 @@
 
 std::uint64_t InsertTransactionTable(const Transaction& transaction, const Config& config);
 
-void UpdateTransactionTable(const Transaction& transaction, const Config& config);
+void UpdateTransactionStateTable(const Transaction& transaction, const Config& config);
+
+void SetReversedStateTransactionTable(const Transaction& transaction, const Config& config);
 
 bool GetTransactionToClaim(const Transaction& transaction, const Config& config);
 

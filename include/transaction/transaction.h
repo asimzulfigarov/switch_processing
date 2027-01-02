@@ -13,7 +13,14 @@ enum class TransactionState
     Received, 
     AwaitingResponse, 
     Approved, 
-    Declined
+    Declined,
+    Reversed
+};
+
+struct OriginalDataElements
+{
+    std::string mti;
+    std::string stan;
 };
 
 struct Transaction
@@ -29,6 +36,7 @@ struct Transaction
     std::string stan;
     std::string date;
     std::string terminal_id;
+    OriginalDataElements original_data_elements;
 };
 
 std::string StateToString(TransactionState state);

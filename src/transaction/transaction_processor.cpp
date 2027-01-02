@@ -33,7 +33,7 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
 
     // Insert Transaction in DataBase & save its id
 
-    const auto inserted_transaction_id = InsertTransactionTable(transaction, config);
+    const auto inserted_transaction_id = HandleRequest(transaction, merchant_request, config);
     transaction.id = inserted_transaction_id;
 
     // Route to Bank & send Message & update Transaction state in database
@@ -47,15 +47,15 @@ ClientData ProcessTransaction(const Message& merchant_request, const std::string
 
     SendMessageToServer(bank_data.ClientSocket, merchant_request_frame);
     transaction.state = TransactionState::AwaitingResponse;
-    UpdateTransactionTable(transaction, config);
+    UpdateTransactionStateTable(transaction, config);
 
     // Receive, Parse, Handle returned message
 
     const auto bank_response_frame = ReceiveFromServer(bank_data.ClientSocket);
     const auto& bank_response = Parse(bank_response_frame, config.FieldRegistry);
     transaction.response = bank_response;
-    HandleResponse(transaction, bank_response);
-    UpdateTransactionTable(transaction, config);
+    HandleResponse(transaction, bank_response, config);
+    
 
     // Return the message back
 

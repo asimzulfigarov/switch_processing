@@ -44,26 +44,48 @@ int StartTCPClient()
     }
 
     constexpr char payload[] =
-    "0200"                                      // MTI
-    "7238400108A08014"                          // Primary bitmap
-    "16" "1234567890123456"                     // DE2: PAN
-    "000000"                                    // DE3: processing code
-    "000000001000"                              // DE4: amount
-    "1227123456"                                // DE7: transmission date and time
-    "123456"                                    // DE11: trace number
-    "123456"                                    // DE12: local time
-    "1227"                                      // DE13: local date
-    "5411"                                      // DE18: merchant type
-    "06" "123456"                               // DE32: acquiring institution
-    "000000123456"                              // DE37: retrieval reference
-    "TERM0001"                                  // DE41: terminal ID
-    "TEST STORE               BOSTON       US"  // DE43: exactly 40 characters
-    "840"                                       // DE49: currency
-    "006" "B00 00"                              // DE60: 6 characters
-    "022" "4000000000000000" "000100";          // DE62: 22 characters
+    "0200"
+    "723C040001C08008"          // Primary bitmap
+    "16" "1234567890123456"     // DE2
+    "000000"                    // DE3
+    "000000001000"              // DE4
+    "1227123456"                // DE7
+    "123456"                    // DE11
+    "123456"                    // DE12
+    "1227"                      // DE13
+    "2912"                      // DE14: expiry
+    "012"                       // DE22: POS entry mode
+    "000"                       // DE40
+    "TERM0001"                  // DE41
+    "MERCHANT0000001"           // DE42: merchant ID
+    "840"                       // DE49
+    "003" "000";                // DE61
 
-    std::string reversal_payload = payload;
-    reversal_payload.replace(0, 4, "0400");
+
+    std::string reversal_payload =
+    "0400"
+    "F23C040001C08038"                  // Primary bitmap
+    "0000004000000000"                  // Secondary bitmap: DE90
+    "16" "1234567890123456"             // DE2
+    "000000"                            // DE3
+    "000000001000"                      // DE4
+    "1227123500"                        // DE7
+    "123457"                            // DE11: reversal's own STAN
+    "123500"                            // DE12
+    "1227"                              // DE13
+    "2912"                              // DE14
+    "012"                               // DE22
+    "000"                               // DE40
+    "TERM0001"                          // DE41
+    "MERCHANT0000001"                   // DE42
+    "840"                               // DE49
+    "003" "000"                         // DE59
+    "003" "207"                         // DE60: cancellation
+    "003" "000"                         // DE61
+    "0200" "123456"                     // DE90: original MTI and STAN
+    "261227" "123456"                   // Original date and time
+    "000000" "000000" "000000" "00";    // Remaining 20 digits
+
 
     auto payload_1 = AddLengthPrefix(payload);
     auto reversal_payload_1 = AddLengthPrefix(reversal_payload.data());

@@ -25,7 +25,7 @@ std::uint64_t InsertTransactionTable(const Transaction& transaction, const Confi
     return id;
 }
 
-void UpdateTransactionTable(const Transaction& transaction, const Config& config)
+void UpdateTransactionStateTable(const Transaction& transaction, const Config& config)
 {
     pqxx::work work(config.Database);
 
@@ -36,6 +36,23 @@ void UpdateTransactionTable(const Transaction& transaction, const Config& config
         StateToString(transaction.state),
         transaction.response_code,
         transaction.id
+    );
+
+    work.commit();
+}
+
+void SetReversedStateTransactionTable(const Transaction& transaction, const Config& config)
+{
+    pqxx::work work(config.Database);
+
+    pqxx::result result = work.exec_params(
+                                            "UPDATE transactions "
+                                            "SET state = $1 "
+                                            "WHERE mti = $2 "
+                                            "AND stan = $3 ",
+        StateToString(TransactionState::Reversed),
+        transaction.original_data_elements.mti,
+        transaction.original_data_elements.stan
     );
 
     work.commit();
@@ -64,4 +81,6 @@ bool GetTransactionToClaim(const Transaction& transaction, const Config& config)
 
     return false;
 }
+
+
 

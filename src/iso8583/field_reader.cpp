@@ -29,7 +29,14 @@ std::unordered_map<std::uint16_t, std::string> ReadBitmapField(const std::bitset
         bitmap_length = 128U;
     }
 
-    const auto bites_str = bites.to_string();
+    auto bites_str = bites.to_string();
+
+    if (bites[63]) {
+        const auto secondary = std::stoull(
+            msg_for_data.message.substr(2 + 4 + 16, 16), nullptr, 16);
+        bites_str += std::bitset<64>(secondary).to_string();
+    }
+    
     std::unordered_map<std::uint16_t, std::string> parsed_data_fields; 
 
     uint16_t bitmap_offset = bitmap_length/4;

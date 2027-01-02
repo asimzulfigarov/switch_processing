@@ -25,15 +25,15 @@ ValidationRules LoadValidationRules(const std::string& path)
     return required_fields_by_mti;
 }
 
-bool ValidateTransaction(const Message& transaction, const ValidationRules& validation_rules)
+bool ValidateTransaction(const Message& request_message, const ValidationRules& validation_rules)
 {
-    if (validation_rules.find(transaction.mti) == validation_rules.cend())
+    if (validation_rules.find(request_message.mti) == validation_rules.cend())
     {
-        std::cerr << "Transaction Validator: ValidateTransaction: validation rules for MTI: " << transaction.mti << " are missing\n";
+        std::cerr << "Transaction Validator: ValidateTransaction: validation rules for MTI: " << request_message.mti << " are missing\n";
     }
 
-    for (const auto& e : validation_rules.at(transaction.mti)){
-        if(transaction.data_fields.find(e) == transaction.data_fields.cend())
+    for (const auto& e : validation_rules.at(request_message.mti)){
+        if(request_message.data_fields.find(e) == request_message.data_fields.cend())
         {
             return false;
         }

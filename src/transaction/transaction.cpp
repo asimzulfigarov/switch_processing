@@ -13,6 +13,8 @@ std::string StateToString(TransactionState state)
             return "Approved";
         case TransactionState::Declined:
             return "Declined";
+        case TransactionState::Reversed:
+            return "Reversed";
     }
 
     throw std::invalid_argument("Unknown transaction state");
